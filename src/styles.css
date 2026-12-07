@@ -551,8 +551,7 @@ body.in-session .qactions { border-top: 1px solid var(--line); }
 @keyframes rise { from { opacity: 0; transform: translate(-50%, 0.5rem); } }
 
 /* ── labs ───────────────────────────────────────────────────────────── */
-.utabs { display: flex; gap: var(--sp-6); margin: var(--sp-5) 0 var(--sp-8); border-bottom: 1px solid var(--line); overflow-x: auto; scrollbar-width: none; }
-.utabs::-webkit-scrollbar { display: none; }
+.utabs { display: flex; flex-wrap: wrap; column-gap: var(--sp-6); margin: var(--sp-5) 0 var(--sp-8); border-bottom: 1px solid var(--line); }
 .utab {
   padding: var(--sp-3) 0; border: 0; background: none; color: var(--muted);
   font-size: var(--fs-14); font-weight: 500; white-space: nowrap;
@@ -689,6 +688,43 @@ body.in-session .qactions { border-top: 1px solid var(--line); }
 .console .out { color: var(--muted); }
 .console .hl { color: var(--text); background: var(--sel); box-shadow: 0 0 0 1px var(--line-2); }
 
+/* ── network map ────────────────────────────────────────────────────── */
+.netmap { border-top: 1px solid var(--line); }
+.netband { display: grid; grid-template-columns: 9rem minmax(0, 1fr); gap: var(--sp-4); padding: var(--sp-4) 0; border-bottom: 1px solid var(--line); }
+.netband h2 { padding-top: var(--sp-3); font-size: var(--fs-13); color: var(--muted); }
+.netcards { display: grid; grid-template-columns: repeat(auto-fit, minmax(13rem, 1fr)); gap: var(--sp-2); align-content: start; }
+.netcard { display: flex; flex-direction: column; gap: var(--sp-1); padding: var(--sp-3) var(--sp-4); border: 1px solid var(--line-2); background: var(--bg); text-align: left; transition: border-color var(--t-fast), background var(--t-fast); }
+.netcard:hover { border-color: var(--text); background: var(--bg-2); }
+.netcard .t { font-weight: 600; font-size: var(--fs-14); }
+.netcard .s { font-size: var(--fs-13); color: var(--muted); line-height: 1.45; }
+
+.points { margin-top: var(--sp-3); }
+.points > div { padding: var(--sp-2) 0; border-bottom: 1px solid var(--line); font-size: var(--fs-13); }
+.points > div:last-child { border-bottom: 0; }
+.points b { display: block; font-weight: 600; }
+.points span { color: var(--muted); }
+
+/* ── scene player ───────────────────────────────────────────────────── */
+.stage { border: 1px solid var(--line); background: var(--bg); }
+.diagram .zone { fill: var(--bg-2); stroke: var(--line-2); stroke-dasharray: 4 4; }
+.diagram .wire.live { stroke: var(--text); stroke-width: 3; }
+.diagram .wire.badpath { stroke: var(--bad); stroke-width: 3; }
+.diagram .node.hotn { stroke: var(--text); stroke-width: 3.5; }
+.diagram .node.ink.hotn { stroke: var(--s2); }
+.diagram .node.ink.goodn { stroke: var(--good); stroke-width: 3.5; }
+.diagram .packet { fill: var(--ink); stroke: var(--bg); stroke-width: 2; }
+.diagram .packet.evil { fill: var(--bad); }
+.playbar { display: flex; align-items: center; gap: var(--sp-3); margin-top: var(--sp-3); }
+.playbar .playbtn { min-width: 5.5rem; }
+.playbar .speed { width: 5.5rem; }
+.playbar .range { flex: 1; min-width: 0; }
+.playbar .tally { white-space: nowrap; }
+.steps { display: flex; flex-wrap: wrap; gap: var(--sp-2); margin: var(--sp-3) 0 0; padding: 0; list-style: none; }
+.steps li + li { margin-top: 0; }
+.stepchip { display: inline-flex; align-items: center; gap: var(--sp-2); min-height: var(--h-sm); padding: 0 var(--sp-3); border: 1px solid var(--line-2); background: var(--bg); color: var(--muted); font-size: var(--fs-13); }
+.stepchip:hover { border-color: var(--text); color: var(--text); }
+.stepchip[aria-current='step'] { background: var(--ink); border-color: var(--ink); color: var(--ink-text); }
+
 /* ── narrow screens ─────────────────────────────────────────────────── */
 @media (max-width: 1100px) {
   :root { --rail-w: 17.5rem; --gutter: 1.5rem; }
@@ -740,6 +776,11 @@ body.in-session .qactions { border-top: 1px solid var(--line); }
   .drill-q { font-size: var(--fs-24); }
   .score { gap: var(--sp-8); }
   .modegrid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .netband { grid-template-columns: minmax(0, 1fr); gap: var(--sp-2); }
+  .netband h2 { padding-top: 0; }
+  .playbar { flex-wrap: wrap; }
+  .playbar .range { order: 5; flex-basis: 100%; }
+  .stepchip { min-height: var(--h-lg); }
   .grid-fields { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .grid-2 { grid-template-columns: minmax(0, 1fr); }
   .vrow { grid-template-columns: minmax(0, 1fr) 9.5rem; }

@@ -4,7 +4,7 @@ import { useStudy } from '../state.jsx';
 import { useNav } from '../nav.jsx';
 import { EXAM, domainFor } from '../lib/bank.js';
 import { itemStatus } from '../lib/mastery.js';
-import { ACTIVITY_COUNT, LABS } from '../labs/index.js';
+import { ACTIVITY_COUNT, MODULE_COUNT } from '../labs/index.js';
 import { plural, relativeTime } from '../lib/util.js';
 
 export default function Home() {
@@ -40,7 +40,7 @@ export default function Home() {
     { name: 'exam', title: 'Exam', sub: `${EXAM.questions} questions · ${EXAM.minutes} min` },
     { name: 'practice', title: 'Practice', sub: 'Answers explained as you go' },
     { name: 'flashcards', title: 'Flashcards', sub: `${questions.length} questions · ${terms.length} terms` },
-    { name: 'labs', title: 'Labs', sub: `${LABS.length} topics · ${ACTIVITY_COUNT} activities` },
+    { name: 'labs', title: 'Labs', sub: `${MODULE_COUNT} modules · ${ACTIVITY_COUNT} activities` },
   ];
 
   return (

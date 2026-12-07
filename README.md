@@ -1,6 +1,6 @@
 # Network+ Study
 
-A single, self-contained HTML file for CompTIA Network+ (N10-009) study: a timed exam simulator, a practice mode with explanations, flashcards, and 15 interactive labs. No server, no login, no install. Open the file in a browser and it works, offline too.
+A single, self-contained HTML file for CompTIA Network+ (N10-009) study: a timed exam simulator, a practice mode with explanations, flashcards, and an interactive enterprise network map. No server, no login, no install. Open the file in a browser and it works, offline too.
 
 **The file to share:** [`dist/NetPlus-Study.html`](dist/NetPlus-Study.html)
 
@@ -11,7 +11,7 @@ A single, self-contained HTML file for CompTIA Network+ (N10-009) study: a timed
 | Simulated exam | 90 questions / 90 minutes by default (also 45 and 20), drawn by official domain weighting. Timer always visible, flag and jump around, no feedback until you submit. Results show the score, a linear scaled-score estimate, a per-domain breakdown and a review of every question. |
 | Practice | Pick domains and a focus (mixed, weakest first, new only, missed). Instant right/wrong plus the full explanation. |
 | Flashcards | Question-bank cards plus 80 built-in key terms. "Got it" and "Still learning" feed the same mastery stats. Smart Deck puts your weakest domains first. |
-| Labs | 14 topics, 41 hands-on activities in PBQ style: subnet calculator, VLSM planner, encapsulation walkthrough, firewall rule sets, RJ45 wiring (T568A/B), build-a-network placement, Wi-Fi channel planning, static routing, VLAN segmentation, TCP/DHCP/DNS sequences with predict-the-next-step, and diagnosis from real command output and security logs. Plus drills and references. |
+| Labs | A map of an enterprise network by layer (Cloud & WAN, Edge, Core, Distribution, Access, Services, Data center, Physical, and what spans every layer). Each of the 18 modules opens on animated walk-throughs with play, scrub and step controls plus the exam points, then hands-on activities (41 in all). **Take the tour** follows one request across the whole network. |
 
 **Exam readiness** in the right rail is your mastery in each domain weighted by that domain's share of the real exam, so a weak Troubleshooting score (24% of the exam) counts for more than a weak Security score (14%). Home turns your data into a study plan: your weakest domain first, then questions you missed, then ones you haven't seen.
 
@@ -40,6 +40,7 @@ Questions are baked into the HTML at build time from `network_plus_question_bank
 npm install
 npm run build        # writes dist/NetPlus-Study.html
 npm run dev          # live-reload dev server at http://localhost:5173
+npm test             # scene data, layout and playback checks
 ```
 
 The CSV importer is flexible about format (see `src/lib/bank.js`):
@@ -59,7 +60,9 @@ network_plus_question_bank.csv   source questions
 src/lib/          CSV parsing, bank normalization, mastery math, progress file, IP math
 src/modes/        Home, Exam, Practice, Flashcards, Labs screens
 src/labs/         lab activities (+ kit.jsx: drills, ordering, sequence animator, case runner)
-src/labs/index.js lab registry: topics, activities, domains
+src/labs/scenes.js network map: bands, modules, animated scenes (data only)
+src/labs/ScenePlayer.jsx  plays a scene; playback.js holds its timing and geometry
+src/labs/index.js hands-on activities per module
 src/data/terms.js built-in key-terms flashcard deck
 src/styles.css    design system: rem tokens on a fluid root (16px laptop → 26px 4K), monochrome, red/green only for right/wrong
 src/fonts/        Inter and JetBrains Mono (Latin, variable), embedded in the HTML; both SIL Open Font License 1.1

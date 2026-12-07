@@ -1,3 +1,6 @@
 node_modules/
 .DS_Store
 *.log
+
+# Private design reference (not part of the repo)
+docs/

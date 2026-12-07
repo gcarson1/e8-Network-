@@ -13,30 +13,25 @@ import { DhcpTerms, DnsLookup, DnsRecords, Dora } from './DhcpDns.jsx';
 import { AttackDrill, AttackReference, Incidents, SecurityConcepts } from './Attacks.jsx';
 import { Diagnose, Methodology, SymptomsDrill, ToolsDrill } from './Troubleshooting.jsx';
 
-const C = 'Networking Concepts';
-const I = 'Network Implementations';
-const O = 'Network Operations';
-const S = 'Network Security';
-const T = 'Network Troubleshooting';
+import { MODULES } from './scenes.js';
 
 const a = (id, label, Component) => ({ id, label, Component });
 
-// Labs by exam domain. Activities are listed most hands-on first.
-export const LABS = [
-  { id: 'subnetting', domain: C, title: 'Subnetting', activities: [a('calc', 'Calculate', SubnetCalc), a('vlsm', 'VLSM planner', Vlsm), a('cidr', 'CIDR visualizer', CidrVisual)] },
-  { id: 'osi', domain: C, title: 'OSI model', activities: [a('encap', 'Encapsulation', Encapsulation), a('sort', 'Sort onto layers', OsiSort), a('order', 'Layer order', OsiOrder)] },
-  { id: 'ports', domain: C, title: 'Ports & protocols', activities: [a('firewall', 'Firewall rules', FirewallRules), a('drill', 'Port drill', PortsDrill), a('ref', 'Reference', PortsReference)] },
-  { id: 'tcp', domain: C, title: 'TCP & UDP', activities: [a('open', 'Handshake', TcpOpen), a('close', 'Teardown', TcpClose), a('udp', 'UDP', UdpCompare)] },
-  { id: 'cables', domain: C, title: 'Cables & connectors', activities: [a('wire', 'Wire an RJ45', WireRj45), a('connectors', 'Connectors', Connectors), a('specs', 'Cable specs', CableSpecs), a('standards', 'Ethernet standards', EthStandards)] },
-  { id: 'devices', domain: C, title: 'Network devices', activities: [a('build', 'Build a network', BuildNetwork), a('drill', 'Drill', DevicesDrill), a('ref', 'Reference', DevicesReference)] },
-  { id: 'topology', domain: C, title: 'Topologies', activities: [a('sandbox', 'Failure sandbox', TopologySandbox), a('identify', 'Identify', TopologyIdentify)] },
-  { id: 'ipv6', domain: C, title: 'IPv4 & IPv6', activities: [a('compress', 'Compress IPv6', CompressDrill), a('shorthand', 'Shorthand explorer', Shorthand), a('compare', 'Compare', Compare)] },
-  { id: 'routing', domain: I, title: 'Static routing', activities: [a('build', 'Route builder', Routing)] },
-  { id: 'vlan', domain: I, title: 'VLANs', activities: [a('segment', 'Segmentation', Vlan)] },
-  { id: 'wireless', domain: I, title: 'Wireless', activities: [a('channels', 'Channel planning', ChannelPlan), a('standards', 'Standards', WirelessStandards), a('drill', 'Drill', WirelessDrill)] },
-  { id: 'dhcp-dns', domain: O, title: 'DHCP & DNS', activities: [a('dora', 'DHCP DORA', Dora), a('dns', 'DNS lookup', DnsLookup), a('records', 'Record types', DnsRecords), a('terms', 'DHCP terms', DhcpTerms)] },
-  { id: 'security', domain: S, title: 'Attacks & defenses', activities: [a('incidents', 'Incidents', Incidents), a('drill', 'Attack drill', AttackDrill), a('concepts', 'Concepts', SecurityConcepts), a('ref', 'Reference', AttackReference)] },
-  { id: 'troubleshooting', domain: T, title: 'Troubleshooting', activities: [a('diagnose', 'Diagnose tickets', Diagnose), a('method', 'Methodology', Methodology), a('tools', 'Tools', ToolsDrill), a('symptoms', 'Symptoms', SymptomsDrill)] },
-];
+// Hands-on activities per map module (see scenes.js). Most hands-on first.
+export const ACTIVITIES = {
+  edge: [a('firewall', 'Firewall rules', FirewallRules), a('build', 'Build a network', BuildNetwork), a('devices', 'Device drill', DevicesDrill), a('devref', 'Devices reference', DevicesReference)],
+  security: [a('incidents', 'Incidents', Incidents), a('drill', 'Attack drill', AttackDrill), a('concepts', 'Concepts', SecurityConcepts), a('ref', 'Reference', AttackReference)],
+  routing: [a('build', 'Route builder', Routing)],
+  vlan: [a('segment', 'Segmentation lab', Vlan)],
+  wireless: [a('channels', 'Channel planning', ChannelPlan), a('standards', 'Standards', WirelessStandards), a('drill', 'Drill', WirelessDrill)],
+  services: [a('dora', 'DHCP DORA', Dora), a('dns', 'DNS lookup', DnsLookup), a('records', 'Record types', DnsRecords), a('terms', 'DHCP terms', DhcpTerms)],
+  datacenter: [a('sandbox', 'Failure sandbox', TopologySandbox), a('identify', 'Identify topologies', TopologyIdentify)],
+  physical: [a('wire', 'Wire an RJ45', WireRj45), a('connectors', 'Connectors', Connectors), a('specs', 'Cable specs', CableSpecs), a('standards', 'Ethernet standards', EthStandards)],
+  models: [a('encap', 'Encapsulation', Encapsulation), a('sort', 'Sort onto layers', OsiSort), a('order', 'Layer order', OsiOrder)],
+  addressing: [a('calc', 'Calculate subnets', SubnetCalc), a('vlsm', 'VLSM planner', Vlsm), a('cidr', 'CIDR visualizer', CidrVisual), a('compress', 'Compress IPv6', CompressDrill), a('shorthand', 'IPv6 shorthand', Shorthand), a('compare', 'IPv4 vs IPv6', Compare)],
+  transport: [a('open', 'Handshake', TcpOpen), a('close', 'Teardown', TcpClose), a('udp', 'UDP', UdpCompare), a('drill', 'Port drill', PortsDrill), a('ref', 'Port reference', PortsReference)],
+  troubleshooting: [a('diagnose', 'Diagnose tickets', Diagnose), a('method', 'Methodology', Methodology), a('tools', 'Tools', ToolsDrill), a('symptoms', 'Symptoms', SymptomsDrill)],
+};
 
-export const ACTIVITY_COUNT = LABS.reduce((n, l) => n + l.activities.length, 0);
+export const MODULE_COUNT = Object.keys(MODULES).length - 1; // the tour is not a layer
+export const ACTIVITY_COUNT = Object.values(ACTIVITIES).reduce((n, l) => n + l.length, 0);
