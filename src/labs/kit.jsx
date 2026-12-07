@@ -16,7 +16,15 @@ export function useNarrow(query = '(max-width: 600px)') {
   return narrow;
 }
 
-export const PanHint = () => <p className="pan-hint">Swipe sideways to see the whole diagram.</p>;
+// Must directly follow its .diagram-scroll: the stylesheet reads aria-pressed to shrink the picture to fit.
+export function PanHint() {
+  const [fit, setFit] = useState(false);
+  return (
+    <button type="button" className="tbtn pan-hint" aria-pressed={fit} onClick={() => setFit((f) => !f)}>
+      {fit ? 'Zoom back in' : 'Swipe, or tap to see it all'}
+    </button>
+  );
+}
 
 export function Task({ children }) {
   return <p className="task">{children}</p>;

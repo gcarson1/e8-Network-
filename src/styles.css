@@ -365,7 +365,7 @@ kbd, .kbd {
 .head p { margin-top: var(--sp-2); color: var(--muted); max-width: var(--measure); }
 .sec { padding-top: var(--sp-10); }
 .sec:first-child { padding-top: 0; }
-.back { margin: calc(var(--sp-4) * -1) 0 var(--sp-4) calc(var(--sp-2) * -1); }
+.tbtn.back { margin: calc(var(--sp-4) * -1) 0 var(--sp-4) calc(var(--sp-2) * -1); }
 .task { max-width: var(--measure); margin-bottom: var(--sp-5); color: var(--text-2); font-size: var(--fs-15); }
 .task b { color: var(--text); font-weight: 600; }
 
@@ -639,7 +639,7 @@ body.in-session .qactions { border-top: 1px solid var(--line); }
 .diagram .hit:hover .node:not(.dead) { stroke-width: 2.5; }
 .diagram .halo { paint-order: stroke; stroke: var(--bg); stroke-width: 4px; stroke-linejoin: round; }
 .diagram-scroll { overflow-x: auto; -webkit-overflow-scrolling: touch; }
-.pan-hint { display: none; margin-top: var(--sp-1h); font-size: var(--fs-12); color: var(--faint); }
+.pan-hint { display: none; margin-top: var(--sp-1h); padding: 0; font-size: var(--fs-12); text-decoration: underline; text-underline-offset: 0.2em; }
 @keyframes draw { from { stroke-dashoffset: 600; } }
 
 .vrow { display: grid; grid-template-columns: minmax(0, 1fr) 10rem 15rem; gap: var(--sp-4); align-items: center; padding: var(--sp-3) 0; border-bottom: 1px solid var(--line); font-size: var(--fs-14); }
@@ -731,7 +731,7 @@ body.in-session .qactions { border-top: 1px solid var(--line); }
   .main-in { padding-right: var(--sp-8); }
 }
 @media (max-width: 900px) {
-  :root { --bar-h: 3.25rem; --gutter: 1rem; }
+  :root { --bar-h: 3.25rem; --gutter: max(1rem, env(safe-area-inset-left), env(safe-area-inset-right)); }
   body { padding-bottom: calc(3.75rem + env(safe-area-inset-bottom)); }
   body.in-session { padding-bottom: 0; }
   .bar-in { gap: var(--sp-3); }
@@ -787,6 +787,11 @@ body.in-session .qactions { border-top: 1px solid var(--line); }
   .vrow > :last-child { grid-column: 1 / -1; }
   .plug { grid-template-columns: repeat(8, minmax(0, 1fr)); gap: var(--sp-0h); width: 100%; padding: var(--sp-3) var(--sp-1h); }
   .conn { grid-template-columns: 4.5rem minmax(0, 1fr); }
+  /* Session progress shrinks to one line so the question starts higher. */
+  .side.session > .side-sec:first-child { display: flex; flex-direction: row-reverse; align-items: center; justify-content: space-between; padding-top: var(--sp-1); padding-bottom: var(--sp-1); }
+  .side.session > .side-sec:first-child .eyebrow { display: none; }
+  .side.session > .side-sec:first-child > .hstack { margin-top: 0 !important; }
+  .side.session .big.sm { font-size: var(--fs-18); }
   .toast { bottom: calc(4.5rem + env(safe-area-inset-bottom)); }
   body.in-session .toast { bottom: var(--sp-6); }
   .overlay { padding-top: 8vh; }
@@ -794,12 +799,25 @@ body.in-session .qactions { border-top: 1px solid var(--line); }
 @media (max-width: 600px) {
   .diagram-scroll > .diagram { min-width: 35rem; }
   .diagram-scroll.fit > .diagram { min-width: 0; }
-  .pan-hint { display: block; }
+  .pan-hint { display: inline-flex; }
+  .diagram-scroll:has(+ .pan-hint[aria-pressed='true']) > .diagram { min-width: 0; }
+  .bar-meta { display: none; }
+  .seg { display: flex; }
+  .seg button { flex: 1 1 auto; justify-content: center; }
   .bit { width: 0.625rem; height: 1.25rem; font-size: 0.625rem; }
   .bits .oct + .oct { margin-left: var(--sp-1); }
   .hide-sm { display: none !important; }
   .timer { font-size: var(--fs-16); }
   .seg button { padding: 0 var(--sp-3); }
+}
+/* Fingers: taller controls, no iOS zoom on focus, no hover state stuck after a tap. */
+@media (pointer: coarse) {
+  :root { --h-sm: 2.5rem; --h-md: 2.75rem; --h-lg: 3rem; }
+  .input, textarea.input { font-size: 1rem; }
+  .tbtn, .utab { min-width: 2.5rem; justify-content: center; }
+  .tbtn:hover:not(:disabled) { text-decoration: none; }
+  .bubbles { --cell: 1.375rem; }
+  .keys { display: none; }
 }
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation: none !important; transition: none !important; }

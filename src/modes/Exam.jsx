@@ -218,7 +218,7 @@ export default function Exam({ view }) {
             { cls: 'flagged', label: 'Flagged' },
           ]}
         >
-          <p className="faint small">Click a square to jump to it. Keys: letter to answer, ← → to move, F to flag.</p>
+          <p className="faint small">Pick a square to jump to it.<span className="keys"> Keys: letter to answer, ← → to move, F to flag.</span></p>
         </SessionSide>
       }
     >

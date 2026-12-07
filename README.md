@@ -30,7 +30,7 @@ As a safety net, the app also keeps a copy in the browser's local storage and of
 ## Sharing
 
 - **Desktop:** send `NetPlus-Study.html` as a Slack or email attachment. Recipients download it and double-click to open.
-- **Phones:** Slack's mobile app may show an attached `.html` file as source code rather than running it. For mobile, host the file and share a link. Since this is already a GitHub repo, GitHub Pages works: serve `dist/` and link to `NetPlus-Study.html`.
+- **Phones:** open https://gcarson1.github.io/e8-Network-/ (use the browser's *Add to Home Screen* for a one-tap icon). Every push to `main` is tested, built and published there by [`.github/workflows/pages.yml`](.github/workflows/pages.yml). The page needs a connection to load, and progress doesn't sync between devices.
 
 ## Updating the question bank
 
