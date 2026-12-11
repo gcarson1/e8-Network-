@@ -10,7 +10,8 @@
 // once.
 //
 // Category mastery = average item score over every question in the category
-// (unseen questions count as 0) plus any key terms you've studied there.
+// (unseen questions count as 0). Flashcard terms track their own progress
+// and don't count, so learning vocabulary can't inflate exam readiness.
 
 export const HISTORY_LEN = 3;
 
@@ -33,7 +34,7 @@ export function itemStatus(history) {
 }
 
 /** Returns { [category]: { pct, seen, total, mastered } } */
-export function categoryStats(categories, questions, terms, items) {
+export function categoryStats(categories, questions, items) {
   const out = {};
   for (const c of categories) out[c] = { sum: 0, n: 0, seen: 0, total: 0, mastered: 0 };
   for (const q of questions) {
@@ -47,13 +48,6 @@ export function categoryStats(categories, questions, terms, items) {
       s.sum += itemScore(h);
       if (itemStatus(h) === 'mastered') s.mastered++;
     }
-  }
-  for (const t of terms) {
-    const s = out[t.category];
-    const h = items[t.id];
-    if (!s || !h) continue;
-    s.n++;
-    s.sum += itemScore(h);
   }
   for (const c of categories) {
     const s = out[c];

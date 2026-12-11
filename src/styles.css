@@ -510,13 +510,21 @@ body.in-session .qactions { border-top: 1px solid var(--line); }
 @keyframes flip { from { transform: perspective(60rem) rotateX(-55deg); opacity: 0; } }
 .card .term { margin: auto 0; font-size: var(--fs-28); font-weight: 600; letter-spacing: -0.025em; line-height: 1.2; }
 .card .def { font-size: var(--fs-18); line-height: 1.55; }
-.card .cstem { font-size: var(--fs-18); line-height: 1.5; font-weight: 500; letter-spacing: -0.01em; white-space: pre-line; }
-.card .copts { padding-top: var(--sp-3); border-top: 1px solid var(--line); font-size: var(--fs-14); color: var(--muted); }
-.card .copts > span { display: flex; gap: var(--sp-3); padding: var(--sp-0h) 0; }
-.card .copts b { flex: none; width: 1rem; font: 500 var(--fs-12) / 1.75 var(--mono); color: var(--faint); }
-.card .ans { display: flex; gap: var(--sp-3); align-items: baseline; font-size: var(--fs-18); font-weight: 600; line-height: 1.4; }
-.card .ans b { font: 600 var(--fs-14) var(--mono); color: var(--good); }
-.card .why { font-size: var(--fs-14); color: var(--muted); }
+.card .full { font-size: var(--fs-20); font-weight: 600; letter-spacing: -0.015em; line-height: 1.3; }
+.card .builds, .card .usage { display: block; padding-top: var(--sp-3); border-top: 1px solid var(--line); font-size: var(--fs-13); color: var(--muted); }
+.card .builds b, .card .usage b { display: block; margin-bottom: var(--sp-0h); font-size: var(--fs-11); font-weight: 600; letter-spacing: 0.08em; text-transform: uppercase; color: var(--faint); }
+.card .usage .ex { display: block; color: var(--text-2); }
+.card mark { background: var(--sel); color: var(--text); font-weight: 600; box-shadow: 0 0 0 1px var(--line-2); }
+.tiers { border-top: 1px solid var(--line); }
+.tier { display: grid; grid-template-columns: 2rem minmax(0, 1fr) 9rem; gap: var(--sp-4); align-items: center; width: 100%; padding: var(--sp-4) var(--sp-2); border: 0; border-bottom: 1px solid var(--line); background: none; text-align: left; transition: background var(--t-fast); }
+.tier:hover { background: var(--bg-3); }
+.tier[aria-pressed='true'] { background: var(--sel); box-shadow: inset 2px 0 0 var(--text); }
+.tier-n { display: grid; place-items: center; width: 2rem; height: 2rem; border: 1px solid var(--line-2); font: 600 var(--fs-14) var(--mono); }
+.tier[aria-pressed='true'] .tier-n { background: var(--ink); border-color: var(--ink); color: var(--ink-text); }
+.tier-b { display: flex; flex-direction: column; gap: var(--sp-0h); min-width: 0; }
+.tier-b .t { display: flex; align-items: center; gap: var(--sp-2); font-weight: 600; }
+.tier-b .s { font-size: var(--fs-13); color: var(--muted); }
+.tier-r { display: flex; flex-direction: column; gap: var(--sp-1h); }
 .rate { display: grid; grid-template-columns: 1fr 1fr; gap: var(--sp-3); margin-top: var(--sp-4); }
 .rate.one { grid-template-columns: 1fr; }
 .rate .btn { height: var(--h-lg); }
@@ -773,6 +781,8 @@ body.in-session .qactions { border-top: 1px solid var(--line); }
   .rv-body { padding-left: 0; }
   .card { padding: var(--sp-6) var(--sp-5); min-height: 18rem; }
   .card .term { font-size: var(--fs-24); }
+  .tier { grid-template-columns: 2rem minmax(0, 1fr); }
+  .tier-r { grid-column: 2; }
   .drill-q { font-size: var(--fs-24); }
   .score { gap: var(--sp-8); }
   .modegrid { grid-template-columns: repeat(2, minmax(0, 1fr)); }

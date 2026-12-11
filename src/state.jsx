@@ -21,7 +21,7 @@ export function StudyProvider({ children }) {
   const toastTimer = useRef(null);
 
   const terms = useMemo(() => TERMS.filter((t) => BANK.categories.includes(t.category)), []);
-  const stats = useMemo(() => categoryStats(BANK.categories, BANK.questions, terms, items), [items, terms]);
+  const stats = useMemo(() => categoryStats(BANK.categories, BANK.questions, items), [items]);
   const overall = useMemo(() => overallStats(stats, (c) => domainFor(c)?.weight), [stats]);
 
   const notify = useCallback((msg) => {

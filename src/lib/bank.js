@@ -139,9 +139,3 @@ function orderCategories(list) {
   const other = unique.filter((n) => !known.includes(n)).sort();
   return [...known, ...other];
 }
-
-// First paragraph of an explanation — the part that explains the right answer.
-export function leadExplanation(text) {
-  if (!text) return '';
-  return text.split(/\n+/)[0];
-}

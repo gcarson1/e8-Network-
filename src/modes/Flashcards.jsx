@@ -1,45 +1,40 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import Page, { SessionBar } from '../components/Page.jsx';
 import { SessionSide } from '../components/SessionSide.jsx';
-import { Chips, Eyebrow, Paras, Seg } from '../components/ui.jsx';
+import { Eyebrow, Meter, Seg } from '../components/ui.jsx';
 import { useStudy } from '../state.jsx';
 import { useNav } from '../nav.jsx';
-import { domainFor, leadExplanation } from '../lib/bank.js';
+import { domainFor } from '../lib/bank.js';
+import { itemScore, itemStatus } from '../lib/mastery.js';
+import { termUsage } from '../lib/glossary.js';
+import { TIERS } from '../data/terms.js';
 import { plural, shuffle } from '../lib/util.js';
-import { weakestFirst } from './Practice.jsx';
 
 export default function Flashcards() {
-  const { questions, terms, categories, items, stats, recordResults } = useStudy();
+  const { questions, terms, items, recordResults } = useStudy();
   const { setGuard, go } = useNav();
+  const usage = useMemo(() => termUsage(terms, questions), [terms, questions]);
 
-  const [deck, setDeck] = useState('both');
-  const [cats, setCats] = useState(categories);
-  const [order, setOrder] = useState('smart');
+  const tiers = TIERS.map((t) => {
+    const list = terms.filter((x) => x.tier === t.n);
+    return { ...t, list, known: list.filter((x) => itemStatus(items[x.id]) === 'mastered').length };
+  });
+  // Start where most cards are still unknown; a tier counts as done at 80% known.
+  const suggested = (tiers.find((t) => t.known < t.list.length * 0.8) || tiers[tiers.length - 1]).n;
+  const [tier, setTier] = useState(suggested);
   const [count, setCount] = useState(20);
   const [s, setS] = useState(null);
-
-  const allCards = useMemo(
-    () => [
-      ...questions.map((q) => ({ kind: 'q', id: q.id, category: q.category, q })),
-      ...terms.map((t) => ({ kind: 't', id: t.id, category: t.category, t })),
-    ],
-    [questions, terms],
-  );
-  const pool = allCards.filter((c) => cats.includes(c.category) && (deck === 'both' || (deck === 'questions' ? c.kind === 'q' : c.kind === 't')));
+  const pool = tiers.find((t) => t.n === tier).list;
 
   const begin = (cards) => {
     setS({ cards, idx: 0, flipped: false, ratings: {}, endedAt: null });
     window.scrollTo(0, 0);
   };
   const start = () => {
-    // Smart deck: weakest domains first, then the weakest cards inside each.
-    const ordered =
-      order === 'smart'
-        ? weakestFirst(pool, items, stats).sort((a, b) => (stats[a.category]?.pct ?? 0) - (stats[b.category]?.pct ?? 0))
-        : shuffle(pool);
+    // Weakest first; ties keep glossary order, so a card comes after the cards it builds on.
+    const ordered = pool.map((c, i) => ({ c, i, k: itemScore(items[c.id]) })).sort((a, b) => a.k - b.k || a.i - b.i).map((r) => r.c);
     begin(count === 'all' ? ordered : ordered.slice(0, count));
   };
-
   const running = s && !s.endedAt;
   const rated = s ? Object.keys(s.ratings).length : 0;
   useEffect(() => {
@@ -77,55 +72,35 @@ export default function Flashcards() {
 
   // ── setup ──
   if (!s) {
-    const nQ = questions.filter((q) => cats.includes(q.category)).length;
-    const nT = terms.filter((t) => cats.includes(t.category)).length;
     const n = count === 'all' ? pool.length : Math.min(count, pool.length);
     return (
       <Page label="Flashcard setup">
         <div className="head">
           <h1>Flashcards</h1>
-          <p>Recall, flip, rate yourself. Ratings count toward mastery.</p>
+          <p>The words the questions use, one tier at a time. Each tier builds on the one before.</p>
         </div>
-        <div className="field">
-          <span className="field-label">Deck</span>
-          <Seg
-            label="Deck"
-            value={deck}
-            onChange={setDeck}
-            options={[
-              { value: 'both', label: 'Both', n: nQ + nT },
-              { value: 'questions', label: 'Questions', n: nQ },
-              { value: 'terms', label: 'Key terms', n: nT },
-            ]}
-          />
+        <div className="tiers" role="group" aria-label="Tier">
+          {tiers.map((t) => (
+            <button key={t.n} type="button" aria-pressed={tier === t.n} className="tier" onClick={() => setTier(t.n)}>
+              <span className="tier-n">{t.n}</span>
+              <span className="tier-b">
+                <span className="t">{t.name}{t.n === suggested && <span className="pill">Start here</span>}</span>
+                <span className="s">{t.blurb}</span>
+              </span>
+              <span className="tier-r">
+                <span className="tally"><b>{t.known}</b>/{t.list.length} known</span>
+                <Meter pct={(t.known / t.list.length) * 100} ink label={`${t.name}: ${t.known} of ${t.list.length} known`} />
+              </span>
+            </button>
+          ))}
         </div>
-        <div className="field">
-          <span className="field-label">Domains</span>
-          <Chips
-            label="Domains"
-            options={categories.map((c) => ({ value: c, label: domainFor(c)?.short || c }))}
-            selected={cats}
-            onToggle={(c) => setCats((cur) => (cur.includes(c) ? cur.filter((x) => x !== c) : [...cur, c]))}
-          />
-        </div>
-        <div className="field">
-          <span className="field-label">Order</span>
-          <Seg
-            label="Order"
-            value={order}
-            onChange={setOrder}
-            options={[
-              { value: 'smart', label: 'Weakest first' },
-              { value: 'shuffle', label: 'Shuffled' },
-            ]}
-          />
-        </div>
+        <p className="faint small" style={{ marginTop: 'var(--sp-2)' }}>A card counts as known once you get it twice in a row.</p>
         <div className="field">
           <span className="field-label">Cards</span>
           <Seg label="Number of cards" value={count} onChange={setCount} options={[20, 50, { value: 'all', label: 'All', n: pool.length }]} />
         </div>
         <div className="form-foot">
-          <button className="btn primary lg" onClick={start} disabled={!n}>{n ? `Start ${plural(n, 'card')}` : 'No cards match'}</button>
+          <button className="btn primary lg" onClick={start}>Start {plural(n, 'card')}</button>
         </div>
       </Page>
     );
@@ -133,7 +108,7 @@ export default function Flashcards() {
 
   const cells = s.cards.map((c, i) => ({
     state: c.id in s.ratings ? (s.ratings[c.id] ? 'good' : 'bad') : 'empty',
-    title: `Card ${i + 1}${c.kind === 't' ? ` · ${c.t.term}` : ''}`,
+    title: `Card ${i + 1} · ${c.term}`,
   }));
   const got = Object.values(s.ratings).filter(Boolean).length;
 
@@ -159,7 +134,7 @@ export default function Flashcards() {
             <div className="rows" style={{ marginTop: 'var(--sp-3)' }}>
               {learning.map((c) => (
                 <div key={c.id} className="small" style={{ padding: 'var(--sp-3) var(--sp-1)', borderBottom: '1px solid var(--line)' }}>
-                  {c.kind === 't' ? <b>{c.t.term}</b> : <span className="clamp">{c.q.question}</span>}
+                  <b>{c.term}</b> <span className="muted">{c.definition}</span>
                 </div>
               ))}
             </div>
@@ -208,7 +183,7 @@ export default function Flashcards() {
           onClick={flip}
           aria-label={s.flipped ? 'Answer side. Activate to see the question.' : 'Question side. Activate to flip.'}
         >
-          <CardFace card={card} flipped={s.flipped} key={`${card.id}-${s.flipped}`} />
+          <CardFace card={card} use={usage[card.id]} flipped={s.flipped} key={`${card.id}-${s.flipped}`} />
         </div>
         {s.flipped ? (
           <div className="rate">
@@ -225,39 +200,28 @@ export default function Flashcards() {
   );
 }
 
-function CardFace({ card, flipped }) {
-  if (card.kind === 't') {
-    return (
-      <div className="face">
-        <span className="eyebrow">{flipped ? 'Definition' : 'Term'}</span>
-        {flipped ? <span className="def">{card.t.definition}</span> : <span className="term">{card.t.term}</span>}
-      </div>
-    );
-  }
-  const q = card.q;
+function CardFace({ card, use, flipped }) {
+  const tier = TIERS.find((t) => t.n === card.tier);
   if (!flipped) {
     return (
       <div className="face">
-        <span className="eyebrow">Question{q.multi ? ` · choose ${q.correct.length}` : ''}</span>
-        <span className="cstem">{q.question}</span>
-        {q.options.length > 0 && (
-          <span className="copts">
-            {q.options.map((o) => (
-              <span key={o.key}><b>{o.key}</b>{o.text}</span>
-            ))}
-          </span>
-        )}
+        <span className="eyebrow">Tier {tier.n} · {tier.name}</span>
+        <span className="term">{card.term}</span>
       </div>
     );
   }
-  const answers = q.options.filter((o) => q.correct.includes(o.key));
   return (
     <div className="face">
-      <span className="eyebrow">Answer</span>
-      {answers.length
-        ? answers.map((o) => <span className="ans" key={o.key}><b>{o.key}</b>{o.text}</span>)
-        : <span className="ans">{q.back}</span>}
-      {q.explanation && <div className="why"><Paras text={leadExplanation(q.explanation)} /></div>}
+      <span className="eyebrow">{card.term}</span>
+      {card.full && <span className="full">{card.full}</span>}
+      <span className="def">{card.definition}</span>
+      {card.builds.length > 0 && <span className="builds"><b>Builds on</b> {card.builds.join(' · ')}</span>}
+      {use?.count > 0 && (
+        <span className="usage">
+          <b>In {plural(use.count, 'question')}</b>
+          {use.example && <span className="ex">“{use.example.before}<mark>{use.example.hit}</mark>{use.example.after}”</span>}
+        </span>
+      )}
     </div>
   );
 }

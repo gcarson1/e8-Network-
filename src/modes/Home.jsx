@@ -39,7 +39,7 @@ export default function Home() {
   const modes = [
     { name: 'exam', title: 'Exam', sub: `${EXAM.questions} questions · ${EXAM.minutes} min` },
     { name: 'practice', title: 'Practice', sub: 'Answers explained as you go' },
-    { name: 'flashcards', title: 'Flashcards', sub: `${questions.length} questions · ${terms.length} terms` },
+    { name: 'flashcards', title: 'Flashcards', sub: `${terms.length} terms in 3 tiers` },
     { name: 'labs', title: 'Labs', sub: `${MODULE_COUNT} modules · ${ACTIVITY_COUNT} activities` },
   ];
 
